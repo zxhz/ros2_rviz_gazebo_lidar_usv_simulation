@@ -1,0 +1,14 @@
+<launch>
+  <let name="pkg_share" value="$(find-pkg-share gemi_description)"/>
+  <let name="urdf_path" value="$(var pkg_share)/urdf/gemi_classic.urdf"/>
+
+  <include file="$(find-pkg-share gazebo_ros)/launch/gazebo.launch.py">
+    <arg name="verbose" value="true"/>
+  </include>
+
+  <node pkg="gazebo_ros" exec="spawn_entity.py" args="-entity gemi_robot -file $(var urdf_path) -x 0 -y 0 -z 0.5"/>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen">
+    <param name="robot_description" value="$(command 'cat $(var urdf_path)')"/>
+  </node>
+</launch>

@@ -1,0 +1,32 @@
+<!-- 
+to run that do not forget to 
+source ~/ros2_ws/install/setup.bash
+source ~/vrx_ws/install/setup.bash
+-->
+<launch>
+  <let name="pkg_share" value="$(find-pkg-share gemi_description)"/>
+  <arg name="world" default="sydney_regatta"/>
+  <arg name="urdf" default="$(var pkg_share)/urdf/gemi_robot.urdf"/>
+  <arg name="x" default="-532"/> <arg name="y" default="162"/> <arg name="z" default="0.1"/>
+  <arg name="paused" default="false"/> <arg name="headless" default="false"/>
+
+  <let name="gz_args" value="-r -v 4" unless="$(var paused)"/>
+  <let name="gz_args" value="-r -v 4 -s" if="$(var paused)"/>
+  <let name="headless_args" value="-s" if="$(var headless)"/> 
+  <let name="headless_args" value="" unless="$(var headless)"/>
+
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="$(var gz_args) $(var headless_args) $(find-pkg-share vrx_gz)/worlds/$(var world).sdf"/>
+  </include>
+
+  <node pkg="ros_gz_sim" exec="create" output="screen" args="-name gemi_robot -file $(var urdf) -x $(var x) -y $(var y) -z $(var z) -R 0 -P 0 -Y 1"/>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="screen"><param name="robot_description" value="$(command 'cat $(var urdf)')"/></node>
+  
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" name="ros_gz_bridge" output="screen"
+        args="/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock
+              /model/gemi_robot/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model
+              /model/gemi_robot/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V
+              /model/gemi_robot/odometry@nav_msgs/msg/Odometry[gz.msgs.OdometryWithCovariance
+              /cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist
+              /model/gemi_robot/lidar@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan"/>
+</launch>

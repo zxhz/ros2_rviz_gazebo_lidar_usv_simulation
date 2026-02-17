@@ -1,0 +1,9 @@
+<launch>
+    <let name="urdf_path" value="$(find-pkg-share gemi_description)/urdf/gemi_robot.urdf"/>
+
+    <node pkg="ros_gz_sim" exec="create" output="screen"
+          args="-name gemi_robot
+                -file $(var urdf_path)
+                -x -532 -y 180 -z 0.2
+                -R 0 -P 0 -Y 1"/>
+</launch>
